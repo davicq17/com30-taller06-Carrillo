@@ -12,6 +12,9 @@ export const routes: Routes = [
     {path: 'parcial2',
         loadChildren: () => import('./parcial2/parcial.routes').then(m => m.parcial2Routes)
     },
+    {path: 'mercado',
+        loadChildren: () => import('./pages/mercado/mercado.routes').then(m => m.mercadoRoutes)
+    },
     {path: 'ayuda', component: NotFound, title:'Ayuda'},
     {path: '**', component: NotFound, title: 'No encontrada'}
 ];
