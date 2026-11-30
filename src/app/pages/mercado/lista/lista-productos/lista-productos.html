@@ -54,7 +54,7 @@
                 >
                 <td class="px-4 py-3 font-semibold text-slate-900">{{ p.title }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ p.sku }}</td>
-                <td class="px-4 py-3 text-slate-600">${{ p.price }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ p.price | currency:'USD' }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ p.stock }}</td>
 
                 <td class="px-4 py-3">

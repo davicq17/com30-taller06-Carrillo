@@ -1,9 +1,10 @@
 import { Component, inject, computed, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MercadoService, mensajeDe } from '../../service/mercado.service';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, CurrencyPipe],
   selector: 'app-lista-productos',
   styleUrl: './lista-productos.css',
   templateUrl: './lista-productos.html',
