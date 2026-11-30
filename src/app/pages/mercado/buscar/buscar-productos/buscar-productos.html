@@ -1,1 +1,192 @@
-<p>buscar-productos works!</p>
+<div class="buscar-page">
+
+  <header class="page-header">
+    <h2>Mercado · Detalle del producto</h2>
+    <p>Consulta toda la información de nuestros productos.</p>
+  </header>
+
+  <!-- Formulario de búsqueda -->
+  <section class="search-card">
+    <h3>Buscar producto por código</h3>
+
+    <form class="search-form" [formGroup]="form" (ngSubmit)="ir()">
+      <input
+        type="number"
+        formControlName="codigo"
+        class="search-input"
+        placeholder="Ingrese el código del producto..."
+      />
+
+      <button type="submit" class="btn-search" [disabled]="codigo.invalid">
+        Buscar
+      </button>
+    </form>
+
+    @if (codigo.invalid && (codigo.touched || codigo.dirty)) {
+      <p class="search-error">Ingresa un código válido (mayor que 0).</p>
+    }
+  </section>
+
+  <!-- Estado de búsqueda -->
+  @if (buscando()) {
+    <div class="status loading">
+      <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-blue-900/30 border-t-blue-900"></span>
+      Buscando producto...
+    </div>
+  }
+
+  <!-- Estado de error -->
+  @else if (error()) {
+    <div class="status error">
+      <strong>Error:</strong> {{ error() }}
+    </div>
+  }
+
+  <!-- Detalle del producto -->
+  @else if (producto(); as p) {
+    <article class="product-card">
+
+      <!-- Imagen y botones -->
+      <div class="product-media">
+        <div class="product-image-container">
+          <img
+            [src]="imagen(p)"
+            [alt]="p.title"
+            class="product-image"
+          />
+        </div>
+
+        <div class="product-actions">
+          <button class="btn-store-primary" type="button">
+            Comprar ahora
+          </button>
+
+          <button class="btn-store-outline" type="button">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+
+      <!-- Información del producto -->
+      <div class="product-body">
+
+        <span class="category-badge">
+          {{ p.category }}
+        </span>
+
+        <h2 class="product-title">
+          {{ p.title }}
+        </h2>
+
+        <p class="product-description">
+          {{ p.description }}
+        </p>
+
+        <!-- Valoración -->
+        <div class="rating">
+          <span class="rating-star">★</span>
+          <strong>{{ (p.rating ?? 0) | number:'1.1-1' }}</strong>
+          <span class="rating-total">/ 5</span>
+        </div>
+
+        <!-- Precio -->
+        <div class="price-block">
+          @if ((p.discountPercentage ?? 0) > 0) {
+            <span class="original-price">
+              {{ (p.price ?? 0) | currency:'USD' }}
+            </span>
+
+            <div class="price-row">
+              <span class="current-price">
+                {{ precioFinal(p) | currency:'USD' }}
+              </span>
+
+              <span class="discount-badge">
+                {{ (p.discountPercentage ?? 0) | number:'1.0-2' }}% descuento
+              </span>
+            </div>
+          } @else {
+            <span class="current-price">
+              {{ (p.price ?? 0) | currency:'USD' }}
+            </span>
+          }
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Características -->
+        <h3 class="details-title">Más detalles de este producto</h3>
+
+        <dl class="details-grid">
+          <div class="detail-item">
+            <dt>Marca:</dt>
+            <dd>{{ p.brand || 'No especificada' }}</dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Código SKU:</dt>
+            <dd>{{ p.sku || 'Sin código' }}</dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Disponibilidad:</dt>
+            <dd>
+              <span [class]="claseDisponibilidad(p)">
+                {{ p.availabilityStatus || 'Sin datos' }}
+              </span>
+            </dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Unidades disponibles:</dt>
+            <dd>{{ p.stock ?? 0 }}</dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Peso:</dt>
+            <dd>{{ conUnidad(p.weight, 'kg') }}</dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Pedido mínimo:</dt>
+            <dd>{{ conUnidad(p.minimumOrderQuantity, 'unidades') }}</dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Garantía:</dt>
+            <dd>{{ p.warrantyInformation || 'No especificada' }}</dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Envío:</dt>
+            <dd>{{ p.shippingInformation || 'No especificado' }}</dd>
+          </div>
+
+          <div class="detail-item detail-item-wide">
+            <dt>Devoluciones:</dt>
+            <dd>{{ p.returnPolicy || 'No especificadas' }}</dd>
+          </div>
+        </dl>
+
+        <!-- Etiquetas -->
+        @if ((p.tags ?? []).length > 0) {
+          <div class="tags">
+            @for (tag of (p.tags ?? []); track tag) {
+              <span class="tag">{{ tag }}</span>
+            }
+          </div>
+        }
+
+      </div>
+
+    </article>
+  }
+
+  <!-- Sin búsqueda todavía -->
+  @else {
+    <div class="status empty">
+      Ingresa el código de un producto para consultar sus detalles.
+    </div>
+  }
+
+</div>

@@ -14,15 +14,12 @@ export class MercadoService {
         return this.origen + RUTA_PRODUCTO; 
     }
 
-    pagina(limit: number, skip: number): Observable<PaginaProductos>{
-        const params = new HttpParams().set('limit', limit).set('skip', skip);
-        return this.http.get<PaginaProductos>(this.url(), {params});
-    }
-
-    listado(pagina: () => number, tamano: number){
+    listado(pagina: () => number, tamano: number, categoria?: () => string | undefined){
+        const cat = categoria?.();
+        const endpoint = cat? `${this.url()}/category/${cat}`: this.url();
         return httpResource<PaginaProductos>(() => ({
-            url: this.url(),
-            params: {limit: tamano, skip: (pagina() - 1) * tamano},
+            url: endpoint,
+            params: {limit: tamano, skip: (pagina() - 1) * tamano },
         }));
     }
 

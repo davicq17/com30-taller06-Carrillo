@@ -1,1 +1,13 @@
-<p>mercado works!</p>
+<h2 class="text-2xl font-bold text-slate-900">Sesión S10 · HttpClient: conexión con el servidor</h2>
+    <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+      <span class="font-semibold">Origen de los datos: {{o}}</span>
+      <span class="font-mono text-xs text-slate-500">{{ o }}/products</span>
+    </div>
+    <nav class="mt-4 flex flex-wrap gap-2">
+      <a routerLink="lista" routerLinkActive="activo" class="opcion">1 · Lista</a>
+      <a routerLink="editar" routerLinkActive="activo" class="opcion">2 · Editar</a>
+      <a routerLink="buscar" [queryParams]="{ id: 16 }" routerLinkActive="activo" class="opcion">3 · Buscar y errores</a>
+    </nav>
+    <section class="mt-4 rounded-xl border-2 border-dashed border-amber-400 bg-white p-5">
+      <router-outlet />
+    </section>
