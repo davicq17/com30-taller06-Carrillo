@@ -10,20 +10,42 @@
       </div>
 </div>
 
-<div class="mt-6 flex gap-2">
+<div class="mt-4 flex gap-2">
   <input
     type="text"
-    placeholder="Buscar producto…"
+    [formControl]="buscar"
+    placeholder="Busqueda reactiva de producto…"
+    class="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200"
+  />
+</div>
+
+<h3 class="text-lg font-bold">Busqueda · Endpoint GET /products/search</h3>
+<form class="mt-3 flex gap-2" [formGroup]="form" (ngSubmit)="ir()">
+  <input
+    type="text"
+    formControlName="title"
+    placeholder="Buscar productos…"
     class="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200"
   />
 
-  
   <button
-    type="button"
+    type="submit"
     class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-30"
-  >
-    Limpiar
+    [disabled]="title.invalid">
+    Buscar
   </button>
+</form>
+@if(title.invalid && (title.touched || title.dirty)) {
+  <p class="search-error">Ingrese el nombre de un producto.</p>
+}
+
+<div class="flex flex-wrap gap-2">
+      <button type="button" 
+      class="ml-1 mt-6 rounded-md bg-slate-800 px-3 py-1 text-sm font-bold text-white" 
+      (click)="ordenar()">Ordenar Desc</button>
+      <button type="button" 
+      class="ml-1 mt-6 rounded-md bg-slate-800 px-3 py-1 text-sm font-bold text-white" 
+      (click)="limpiarBusqueda()">Limpiar Busqueda</button>
 </div>
 
     @if (recurso.isLoading()) {
@@ -40,6 +62,7 @@
             <thead class="bg-slate-900 text-xs uppercase tracking-wider text-white">
             <tr>
                 <th class="px-4 py-3">Producto</th>
+                 <th class="px-4 py-3">Marcar</th>
                 <th class="px-4 py-3">Codigo</th>
                 <th class="px-4 py-3">Precio</th>
                 <th class="px-4 py-3">Cantidad</th>
@@ -47,12 +70,13 @@
             </tr>
             </thead>
             <tbody>
-            @for (p of recurso.value().products; track p.id) {  
+            @for (p of recursoFiltrados(); track p.id) {  
                 <tr
                 class="border-t border-slate-100"
                 [class.agotado]="p.stock === 0"
                 >
                 <td class="px-4 py-3 font-semibold text-slate-900">{{ p.title }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ p.brand || 'No especificada' }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ p.sku }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ p.price | currency:'USD' }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ p.stock }}</td>
@@ -74,15 +98,23 @@
         </table>
         </div>
 
-        <div class="mt-4 grid gap-3 sm:grid-cols-3">
-        <div class="rounded-xl bg-slate-100 px-5 py-4">
-            <div class="text-xs uppercase tracking-widest text-slate-500">Productos agotados</div>
-            <div class="mt-1 text-3xl font-bold text-slate-900"></div>
-        </div>
-        </div>
-        <div class="mt-3 rounded-lg border-l-4 border-yellow-500 bg-yellow-50 px-5 py-3">
-            <p class="text-sm font-semibold text-yellow-900"> Agotados</p>
+        @if (reponer().length > 0) {
+          <div class="mt-3 rounded-lg border-l-4 border-yellow-500 bg-yellow-50 px-5 py-3">
+            <p class="text-sm font-semibold text-yellow-900"> Productos agotados: {{n_repo()}}</p>
             <p class="text-sm font-semibold text-yellow-900">
+              @for (p of reponer(); track p.id) {
+                {{p.title}}({{p.stock}}),
+              }
             </p>
+        </div>
+        }
+
+        <div class="mt-4">
+          <h5 class="mt-4 text-sm font-bold uppercase tracking-wider text-slate-500">Historial de peticiones</h5>
+          <ol class="mt-1 font-mono text-xs leading-8">
+            @for (p of bitacora(); track $index) {
+              <li [class.text-red-700]="!p.ok">{{ p.verbo }} {{ p.url }} → {{ p.resultado }}</li>
+            }
+          </ol>
         </div>
     }

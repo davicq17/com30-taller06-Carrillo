@@ -18,7 +18,6 @@ export class ParcialForm {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
-  // Grupo nonNullable: ningún control puede quedar con valor nulo.
   readonly parcialForm = this.fb.nonNullable.group({
     codigo: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}\d{3}$/)]],
     cantidad: [1, [
@@ -31,12 +30,11 @@ export class ParcialForm {
     hasta: [1, [Validators.required]]
   },
   {
-    // Regla de rango propia: hasta > desde
+   
     validators: [RangeValidator('desde', 'hasta')]
   });
 
   onSubmit(): void {
-    // Un envío inválido muestra todos los errores a la vez.
     if (this.parcialForm.invalid) {
       this.parcialForm.markAllAsTouched();
       return;
@@ -44,12 +42,12 @@ export class ParcialForm {
 
     const nuevo: Producto = this.parcialForm.getRawValue();
 
-    // update del arreglo de productos con el registro nuevo
+    
     productos.update((lista) => [...lista, nuevo]);
 
     this.parcialForm.reset();
 
-    // Abrir el panel de detalle del producto recién creado
+    
     this.router.navigateByUrl(`/parcial2/(panel:producto/${nuevo.codigo})`);
 
     console.log('Formulario exitoso');

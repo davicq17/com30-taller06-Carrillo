@@ -1,10 +1,10 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Signal, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams, httpResource } from '@angular/common/http';
-import { Observable, catchError, skip, throwError } from 'rxjs';
+import { Observable, catchError, throwError } from 'rxjs';
 import { NuevoProducto, PaginaProductos, Producto } from '../producto';
 import { API_URL } from '../mercado/origen-api';
 
-export const RUTA_PRODUCTO = '/products'
+export const RUTA_PRODUCTO = '/products';
 
 @Injectable({ providedIn: 'root'})
 export class MercadoService {
@@ -14,18 +14,38 @@ export class MercadoService {
         return this.origen + RUTA_PRODUCTO; 
     }
 
-    listado(pagina: () => number, tamano: number, categoria?: () => string | undefined){
-        const cat = categoria?.();
-        const endpoint = cat? `${this.url()}/category/${cat}`: this.url();
-        return httpResource<PaginaProductos>(() => ({
-            url: endpoint,
-            params: {limit: tamano, skip: (pagina() - 1) * tamano },
-        }));
+    listado(
+        pagina: Signal<number>, tamano: number, 
+        categoria: Signal<string>, termino: Signal<string>, ordenadoPor: Signal<string>
+    ){
+        return httpResource<PaginaProductos>(() => {
+            const q = termino().trim();
+            const sortBy = ordenadoPor();
+            let params = new HttpParams();
+            
+            if(q){
+                params = params .set('q',q) .set('limit', tamano) .set('skip', (pagina() -1 ) * tamano)
+                return {
+                    url: `${this.url()}/search`,
+                    params
+                };
+            }
+            
+            if (sortBy) {
+                 params = params .set('sortBy',sortBy) .set('order', 'desc') .set('limit', 3)
+                return {
+                    url: `${this.url()}/category/${categoria()}`,
+                    params
+                };
+            }
+            
+            params = params .set('limit',tamano) .set('skip', (pagina() -1 ) * tamano);
+            return {
+                url: `${this.url()}/category/${categoria()}`,
+                params
+            };
+        });
     }
-
-    buscar(){}
-
-    ordenar(){}
 
     porId(id: number): Observable<Producto>{
         return this.http.get<Producto>(`${this.url()}/${id}`).pipe(
@@ -42,6 +62,8 @@ export class MercadoService {
     eliminar(id: number): Observable<Producto & {isDeleted: boolean}>{
         return this.http.delete<Producto & {isDeleted: boolean}>(`${this.url()}/${id}}`);
     }
+
+    
 }
 
 export function mensajeDe(err: unknown): string {
