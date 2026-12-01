@@ -33,7 +33,6 @@ export class BuscarProductos {
   readonly error = signal('');
   readonly buscando = signal(false);
 
-  /** Token para descartar respuestas viejas si el usuario busca varias veces. */
   private peticion = 0;
 
   constructor() {
@@ -87,7 +86,7 @@ export class BuscarProductos {
     });
   }
 
-  /** Primera imagen disponible, con respaldo en el thumbnail. */
+  
   imagen(p: Producto): string {
     return p.images?.[0] ?? p.thumbnail ?? '';
   }
@@ -98,7 +97,7 @@ export class BuscarProductos {
     return precio - (precio * descuento / 100);
   }
 
-  /** Clase del badge de disponibilidad según el estado que entregue la API. */
+  
   claseDisponibilidad(p: Producto): string {
     switch (p.availabilityStatus) {
       case 'In Stock':
@@ -110,7 +109,6 @@ export class BuscarProductos {
     }
   }
 
-  /** Texto legible para valores numéricos que pueden venir vacíos. */
   conUnidad(valor: number | null | undefined, unidad: string): string {
     return valor == null ? 'No especificado' : `${valor} ${unidad}`;
   }

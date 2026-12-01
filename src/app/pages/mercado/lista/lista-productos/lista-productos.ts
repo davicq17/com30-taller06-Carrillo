@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MercadoService, mensajeDe } from '../../service/mercado.service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, map, scan } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { API_URL } from '../../mercado/origen-api';
 
 

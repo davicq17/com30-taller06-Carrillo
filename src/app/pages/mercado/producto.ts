@@ -51,4 +51,13 @@ export interface PaginaProductos {
   limit: number;
 }
 
-export type NuevoProducto = Omit<Producto, 'id'>;
+export interface NuevoProducto {
+  title: string;
+  price: number;
+  stock: number;
+  category: string;
+}
+
+export interface ProductoCreado extends NuevoProducto {
+  id: number;
+}

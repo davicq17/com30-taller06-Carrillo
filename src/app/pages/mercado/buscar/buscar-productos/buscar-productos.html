@@ -33,10 +33,7 @@
       <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-blue-900/30 border-t-blue-900"></span>
       Buscando producto...
     </div>
-  }
-
-  <!-- Estado de error -->
-  @else if (error()) {
+  }@else if (error()) {
     <div class="status error">
       <strong>Error:</strong> {{ error() }}
     </div>
@@ -64,6 +61,7 @@
           <button class="btn-store-outline" type="button">
             Agregar al carrito
           </button>
+          <p class="font-mono text-slate-400">GET /products/{{ p.id }} · 200</p>
         </div>
       </div>
 
@@ -182,7 +180,7 @@
     </article>
   }
 
-  <!-- Sin búsqueda todavía -->
+  
   @else {
     <div class="status empty">
       Ingresa el código de un producto para consultar sus detalles.

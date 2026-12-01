@@ -1,1 +1,92 @@
-<p>editar-productos works!</p>
+<div class="flex items-center justify-between">
+      <h3 class="text-lg font-bold">Editor de tareas · {{ recurso.value()?.limit }} en pantall</h3>
+      <div class="flex gap-2">
+        <button class="rounded border px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-40" 
+        (click)="pagina.update((p) => p - 1)" [disabled]="pagina() === 1">Anterior</button>
+        <button class="rounded border px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-40" 
+        (click)="pagina.update((p) => p + 1)" [disabled]="!recurso.hasValue() || pagina() >= paginas()">Siguiente</button>
+        <button class="rounded border px-3 py-1 text-sm" 
+        (click)="recurso.reload()">Recarga desde la API</button>
+      </div>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="guardar()" class="grid gap-2 sm:grid-cols-4">
+      <label class="campo">
+        Producto
+        <input formControlName="title" />
+      </label>
+      <label class="campo">
+        Precio
+        <input type="number" formControlName="price" />
+      </label>
+      <label class="campo">
+        Cantidad
+        <input type="number" formControlName="stock" />
+      </label>
+      <label class="campo">
+        Categoria
+        <input formControlName="category" />
+      </label>
+      <div class="flex items-end gap-1">
+        <button type="submit" class="btn" [disabled]="form.invalid">
+          {{ editando() ? 'Guardar cambio' : 'Registrar' }}
+        </button>
+        @if (editando()) {
+          <button type="button" class="btn claro" (click)="cancelar()">Cancelar</button>
+        }
+      </div>
+    </form>
+
+ @if (recurso.isLoading()) {
+      <p class="estado cargando">Cargando productos…</p>
+    } @else if (recurso.error()) {
+      <p class="estado error">{{ mensaje() }}</p>
+    } @else if (recurso.hasValue()) {
+
+      <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-900 text-xs uppercase tracking-wider text-white">
+            <tr>
+                <th class="px-4 py-3">Producto</th>
+                <th class="px-4 py-3">Precio</th>
+                <th class="px-4 py-3">Cantidad</th>
+                <th class="px-4 py-3">Categoria</th>
+                <th class="px-4 py-3">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            @for (p of productos(); track p.id) {  
+                <tr
+                class="border-t border-slate-100"
+                [class.agotado]="p.stock === 0"
+                >
+                <td class="px-4 py-3 font-semibold text-slate-900">{{ p.title }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ p.price | currency:'USD' }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ p.stock }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ p.category || ' No especificada'  }}</td>
+
+                <td class="px-4 py-3">
+                    <button class=" ml-1 text-red-700" (click)="eliminar(p)">eliminar</button>
+                    <button type="button" class=" ml-1 enlace" (click)="cambiar(p)">Cambiar</button>
+                </td>
+                </tr>
+            } @empty {
+                <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-slate-400">
+                    La página no trae productos.
+                </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+
+        <div class="mt-4">
+          <h5 class="mt-4 text-sm font-bold uppercase tracking-wider text-slate-500">Historial de peticiones</h5>
+          <ol class="mt-1 font-mono text-xs leading-8">
+            @for (p of bitacora(); track $index) {
+              <li [class.text-red-700]="!p.ok">{{ p.verbo }} {{ p.url }} → {{ p.resultado }}</li>
+            }
+          </ol>
+        </div>
+    }

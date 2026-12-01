@@ -1,7 +1,7 @@
 import { Injectable, Signal, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams, httpResource } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
-import { NuevoProducto, PaginaProductos, Producto } from '../producto';
+import { NuevoProducto, PaginaProductos, Producto, ProductoCreado } from '../producto';
 import { API_URL } from '../mercado/origen-api';
 
 export const RUTA_PRODUCTO = '/products';
@@ -53,14 +53,16 @@ export class MercadoService {
         )
     }
 
-    registrar(producto: NuevoProducto): Observable<Producto>{
-        return this.http.post<Producto>(`${this.url()}/add`, producto);
+    registrar(producto: NuevoProducto): Observable<ProductoCreado>{
+        return this.http.post<ProductoCreado>(`${this.url()}/add`, producto);
     }
 
-    editar(){}
+    cambio(id: number, datos: {stock: number}):Observable<Producto>{
+        return this.http.patch<Producto>(`${this.url()}/${id}`, datos);
+    }
 
     eliminar(id: number): Observable<Producto & {isDeleted: boolean}>{
-        return this.http.delete<Producto & {isDeleted: boolean}>(`${this.url()}/${id}}`);
+        return this.http.delete<Producto & {isDeleted: boolean}>(`${this.url()}/${id}`)
     }
 
     
