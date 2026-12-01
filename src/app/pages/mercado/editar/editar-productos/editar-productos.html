@@ -55,7 +55,7 @@
             </tr>
             </thead>
             <tbody>
-            @for (p of productos(); track p.id) {  
+            @for (p of productos(); track $index) {  
                 <tr
                 class="border-t border-slate-100"
                 [class.agotado]="p.stock === 0"
